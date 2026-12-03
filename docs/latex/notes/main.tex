@@ -1,0 +1,268 @@
+\documentclass{article}%Explained in due time
+\input{packages.tex}%explained in due time
+\renewcommand{\thesubsection}{\thesection.\alph{subsection}}
+\AtBeginDocument{\RenewCommandCopy\qty\SI}
+
+\title{LC Ladder Exploration}
+\author{Carl Aquino}
+\date{}
+
+\begin{document}
+\maketitle
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{The Circuit}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+A section of transmission line of length $\ell$ is divided into $N$ identical cells of length $\Delta x = \ell/N$. Each cell holds the line's per-unit-length inductance and capacitance lumped into one series inductor and one shunt capacitor,
+\begin{equation}
+    L = L'\,\Delta x, \qquad C = C'\,\Delta x .
+\end{equation}
+A source $V_s(t)$ with internal resistance $R_s$ drives the left end, and a load $R_L$ terminates the right end (Figure \ref{fig:ladder}).
+
+\begin{figure}[H]
+\centering
+\begin{circuitikz}[american, scale=0.85, transform shape]
+    \draw (0,0) to[vsource, invert, l=$V_s(t)$] (0,3)
+          to[R, l=$R_s$] (2,3)
+          to[L, l=$L$] (4,3) to[short, i=$I_1$] (5,3) node[circ]{}
+          to[L, l=$L$] (7,3) to[short, i=$I_2$] (8,3) node[circ]{}
+          -- (8.8,3);
+    \node at (9.4,3) {$\cdots$};
+    \draw (10,3) to[L, l=$L$] (12,3) to[short, i=$I_N$] (13,3) node[circ]{}
+          -- (14.5,3) to[R, l=$R_L$] (14.5,0);
+    \draw (5,3) to[C, l_=$C$] (5,0);
+    \draw (8,3) to[C, l_=$C$] (8,0);
+    \draw (13,3) to[C, l_=$C$] (13,0);
+    \draw (0,0) -- (8.8,0); \node at (9.4,0) {$\cdots$}; \draw (10,0) -- (14.5,0);
+    \node[ground] at (0,0) {};
+    \node[right] at (5.05,2.55) {$V_1$};
+    \node[right] at (8.05,2.55) {$V_2$};
+    \node[right] at (13.05,2.55) {$V_N$};
+    \draw[|<->|] (2,-0.7) -- node[below]{one cell, length $\Delta x$} (5,-0.7);
+\end{circuitikz}
+\caption{The $N$-cell LC ladder. $I_k$ is the current through the $k$-th inductor (flowing right) and $V_k$ is the voltage of node $k$ relative to ground.}
+\label{fig:ladder}
+\end{figure}
+
+\subsection{Unknowns}
+There are $2N$ unknown functions of time,
+\begin{equation}
+    I_1(t),\dots,I_N(t) \quad \text{(inductor currents)}, \qquad V_1(t),\dots,V_N(t) \quad \text{(node voltages)}.
+\end{equation}
+The currents sit \emph{between} the voltages: $I_k$ flows from node $k-1$ to node $k$, with node $0$ being the source.
+
+\subsection{Component Laws}
+Only two are needed,
+\begin{align}
+    \text{inductor:}\quad  & v_L = L\odv{I}{t}  && \text{(voltage drop in the direction of } I\text{)}, \\
+    \text{capacitor:}\quad & i_C = C\odv{V}{t}  && \text{(current flowing into the capacitor).}
+\end{align}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Kirchhoff's Laws for One Cell}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+Figure \ref{fig:cell} zooms in on cell $k$. Two laws are applied: KVL around the loop containing inductor $k$, and KCL at node $k$.
+
+\begin{figure}[H]
+\centering
+\begin{circuitikz}[american]
+    \draw (0,3) node[circ]{} node[above=6pt]{$V_{k-1}$}
+          -- (0.4,3) to[L, l=$L$] (2.4,3) to[short, i=$I_k$] (3.6,3)
+          node[circ]{}
+          to[short, i=$I_{k+1}$] (5.2,3) node[right]{to next cell};
+    \node[right] at (3.65,2.55) {$V_k$};
+    \draw (0,3) to[C, l_=$C$] (0,0);
+    \draw (3.6,3) to[C, l_=$C$] (3.6,0);
+    \draw (-0.8,0) -- (5.2,0);
+    \node[ground] at (1.7,0) {};
+    \draw[KafkaLight, thick, -latex, dashed] (1.2,1.0) arc[start angle=200, end angle=-140, radius=0.6];
+    \node[KafkaLight] at (1.75,2.15) {\small loop $k$};
+    \draw[KafkaDark, thick, -latex] (4.4,2.0) -- (4.4,0.9);
+    \node[KafkaDark, right] at (4.45,1.45) {\small $C\,\dot V_k$};
+\end{circuitikz}
+\caption{Cell $k$. Dashed: the KVL loop through inductor $k$. Solid arrow: the capacitor current at node $k$.}
+\label{fig:cell}
+\end{figure}
+
+\subsection{KVL: Voltages Around Loop \texorpdfstring{$k$}{k} Sum to Zero}
+Going clockwise, up through the left capacitor ($+V_{k-1}$), right through the inductor (drop $L\dot I_k$), and down through the right capacitor (drop $V_k$),
+\begin{equation}
+    V_{k-1} - L\odv{I_k}{t} - V_k = 0
+    \quad\Longrightarrow\quad
+    \boxed{L\odv{I_k}{t} = V_{k-1} - V_k} \qquad (k = 2,\dots,N).
+    \label{eq:kvl}
+\end{equation}
+For $k=1$ the left side of the loop is the source and $R_s$ instead of a capacitor,
+\begin{equation}
+    V_s - R_s I_1 - L\odv{I_1}{t} - V_1 = 0
+    \quad\Longrightarrow\quad
+    \boxed{L\odv{I_1}{t} = V_s - R_s I_1 - V_1}.
+    \label{eq:kvl1}
+\end{equation}
+Physically, a voltage difference across an inductor makes its current change.
+
+\subsection{KCL: Current Into Node \texorpdfstring{$k$}{k} Equals Current Out}
+Into node $k$ flows $I_k$. Out flow $I_{k+1}$ (to the next cell) and $C\dot V_k$ (into the capacitor),
+\begin{equation}
+    I_k = I_{k+1} + C\odv{V_k}{t}
+    \quad\Longrightarrow\quad
+    \boxed{C\odv{V_k}{t} = I_k - I_{k+1}} \qquad (k = 1,\dots,N-1).
+    \label{eq:kcl}
+\end{equation}
+At the last node the outgoing current goes through the load, $V_N/R_L$ (Ohm's law),
+\begin{equation}
+    \boxed{C\odv{V_N}{t} = I_N - \frac{V_N}{R_L}}.
+    \label{eq:kclN}
+\end{equation}
+Physically, net current into a node charges its capacitor.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{The Complete System}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+Collecting equations \eqref{eq:kvl} to \eqref{eq:kclN},
+\begin{empheq}[left=\empheqlbrace]{alignat=2}
+    L\dot I_1 &= V_s(t) - R_s I_1 - V_1, &\qquad& \\
+    L\dot I_k &= V_{k-1} - V_k,          &      & k = 2,\dots,N, \\
+    C\dot V_k &= I_k - I_{k+1},          &      & k = 1,\dots,N-1, \\
+    C\dot V_N &= I_N - V_N/R_L .          &      &
+    \label{eq:system}
+\end{empheq}
+This is $2N$ first-order linear ODEs in $2N$ unknowns. Boundary cases follow from the same equations: $R_L\to\infty$ is an open end, $R_L = Z_0 = \sqrt{L/C}$ is a matched end, and $R_s = 0$ is an ideal source.
+
+\subsection{Matrix Form}
+Stacking the unknowns as $\mathbf{y} = \p{I_1,\dots,I_N,\,V_1,\dots,V_N}^{\mathsf T}$,
+\begin{equation}
+    \odv{\mathbf{y}}{t} = A\,\mathbf{y} + \mathbf{b}\,V_s(t),
+\end{equation}
+where, for $N=3$,
+\begin{equation}
+A =
+\begin{pmatrix}
+ -R_s/L & 0 & 0 & -1/L & 0 & 0\\
+ 0 & 0 & 0 & 1/L & -1/L & 0\\
+ 0 & 0 & 0 & 0 & 1/L & -1/L\\
+ 1/C & -1/C & 0 & 0 & 0 & 0\\
+ 0 & 1/C & -1/C & 0 & 0 & 0\\
+ 0 & 0 & 1/C & 0 & 0 & -1/(R_L C)
+\end{pmatrix},
+\qquad
+\mathbf{b} = \begin{pmatrix}1/L\\0\\0\\0\\0\\0\end{pmatrix}.
+\end{equation}
+The upper-right block is ``voltage differences drive currents'' (KVL), and the lower-left block is ``current differences charge nodes'' (KCL).
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Worked Example: Three Cells, One Step Input}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+Take $N=3$ with normalized values $L=C=1$, $R_s=0$ (ideal source), $R_L = 1 = Z_0$ (matched load), and a unit step $V_s(t) = 1$ for $t\geq 0$. Real component values only rescale time by $\sqrt{LC}$ and current by $\sqrt{C/L}$.
+
+\subsection{Equations}
+\begin{equation}
+\begin{aligned}
+    \dot I_1 &= V_s - V_1, & \qquad \dot V_1 &= I_1 - I_2,\\
+    \dot I_2 &= V_1 - V_2, & \qquad \dot V_2 &= I_2 - I_3,\\
+    \dot I_3 &= V_2 - V_3, & \qquad \dot V_3 &= I_3 - V_3 .
+\end{aligned}
+\label{eq:three}
+\end{equation}
+
+\subsection{Initial Conditions}
+For $t<0$ the circuit is at rest. Inductor currents cannot jump (that would need an infinite voltage) and capacitor voltages cannot jump (that would need an infinite current), so at $t = 0^+$
+\begin{equation}
+    I_1 = I_2 = I_3 = 0, \qquad V_1 = V_2 = V_3 = 0, \qquad V_s = 1 .
+\end{equation}
+Substituting into equation \eqref{eq:three} gives Table \ref{tab:ic}.
+\begin{table}[H]
+\centering
+\caption{Derivatives at $t = 0^+$.}
+\label{tab:ic}
+\begin{tabular}{lll}
+\toprule
+Equation & Substitution & Value \\
+\midrule
+$\dot I_1 = V_s - V_1$ & $1 - 0$ & $\mathbf{1}$ \\
+$\dot I_2 = V_1 - V_2$ & $0 - 0$ & $0$ \\
+$\dot I_3 = V_2 - V_3$ & $0 - 0$ & $0$ \\
+$\dot V_1 = I_1 - I_2$ & $0 - 0$ & $0$ \\
+$\dot V_2 = I_2 - I_3$ & $0 - 0$ & $0$ \\
+$\dot V_3 = I_3 - V_3$ & $0 - 0$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+Only $I_1$ moves at first, and everything else waits for its neighbour.
+
+\subsection{Early-Time Behaviour}
+Feeding each leading term into the next equation,
+\begin{equation}
+    I_1 \approx t,\quad
+    V_1 \approx \frac{t^2}{2},\quad
+    I_2 \approx \frac{t^3}{6},\quad
+    V_2 \approx \frac{t^4}{24},\quad
+    I_3 \approx \frac{t^5}{120},\quad
+    V_3 \approx \frac{t^6}{720}.
+\end{equation}
+Each cell down the chain adds two powers of $t$, so the disturbance arrives progressively. At $t = 0.5$ this gives $V_1 \approx 0.125$ and $V_2 \approx 0.0026$, compared with the exact $0.1199$ and $0.0025$.
+
+\subsection{Two Time Steps by Hand}
+With step $\Delta t$, the currents are updated using the old voltages, then the voltages using the new currents,
+\begin{equation}
+    I_k^{n+1} = I_k^n + \Delta t\p{V_{k-1}^n - V_k^n}, \qquad
+    V_k^{n+1} = V_k^n + \Delta t\p{I_k^{n+1} - I_{k+1}^{n+1}}.
+\end{equation}
+With $\Delta t = 0.25$ the results are in Table \ref{tab:steps}.
+\begin{table}[H]
+\centering
+\caption{Hand time stepping with $\Delta t = 0.25$, compared with the exact solution.}
+\label{tab:steps}
+\begin{tabular}{ccccccc}
+\toprule
+$t$ & $I_1$ & $I_2$ & $I_3$ & $V_1$ & $V_2$ & $V_3$ \\
+\midrule
+$0$    & $0$ & $0$ & $0$ & $0$ & $0$ & $0$ \\
+$0.25$ & $0.25$ & $0$ & $0$ & $0.0625$ & $0$ & $0$ \\
+$0.50$ & $0.4844$ & $0.0156$ & $0$ & $0.1797$ & $0.0039$ & $0$ \\
+\midrule
+$0.50$ (exact) & $0.4797$ & $0.0201$ & $0.0003$ & $0.1199$ & $0.0025$ & $0.0000$\\
+\bottomrule
+\end{tabular}
+\end{table}
+The pattern is right, and the accuracy improves as $\Delta t \to 0$.
+
+\subsection{Steady State}
+As $t\to\infty$ all derivatives vanish. Setting the left sides of equation \eqref{eq:three} to zero gives $V_1 = V_2 = V_3 = V_s = 1$ and $I_1 = I_2 = I_3 = V_3/R_L = 1$: inductors act as wires and capacitors as open circuits.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{From the Chain to the Wave Equation}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+For a lossless interior node, differentiating the KCL equation \eqref{eq:kcl} and substituting the KVL equation \eqref{eq:kvl},
+\begin{equation}
+    C\ddot V_k = \dot I_k - \dot I_{k+1}
+    = \frac{1}{L}\p{V_{k-1} - V_k} - \frac{1}{L}\p{V_k - V_{k+1}}
+    \quad\Longrightarrow\quad
+    LC\,\ddot V_k = V_{k+1} - 2V_k + V_{k-1}.
+    \label{eq:second}
+\end{equation}
+The right side is the discrete second difference. Writing $V_k(t) = V(x_k,t)$ with $x_k = k\,\Delta x$ and Taylor expanding,
+\begin{equation}
+    V_{k+1} - 2V_k + V_{k-1} = \Delta x^2\ppdv{V}{x} + \frac{\Delta x^4}{12}\pderiv{^4 V}{x^4} + \cdots
+\end{equation}
+With $LC = L'C'\Delta x^2$, dividing equation \eqref{eq:second} by $\Delta x^2$ and letting $\Delta x\to 0$,
+\begin{empheq}[box=\fbox]{equation}
+    \ppdv{V}{t} = v^2\ppdv{V}{x}, \qquad v = \frac{1}{\sqrt{L'C'}}, \qquad Z_0 = \sqrt{\frac{L'}{C'}}.
+\end{empheq}
+The neglected $\Delta x^4$ term is the discreteness error. Substituting a plane wave $V_k = e^{i\p{k\,k_w\Delta x - \omega t}}$ into equation \eqref{eq:second} gives the exact dispersion relation of the chain,
+\begin{equation}
+    \omega = \frac{2}{\sqrt{LC}}\abs{\sin\frac{k_w\Delta x}{2}}
+    \approx v\,k_w\sqp{1 - \frac{\p{k_w\Delta x}^2}{24}},
+\end{equation}
+which reduces to the continuum $\omega = v k_w$ only when $k_w\Delta x \ll 1$, i.e.\ when a wavelength spans many cells. Above the cutoff $\omega_c = 2/\sqrt{LC}$ the chain does not propagate at all.
+
+
+\end{document}
+
+
+%%%%%% END %%%%%%%%%%%%%

@@ -1,0 +1,20 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Correspondence With the Code}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{table}[H]
+\centering
+\caption{Where each equation lives in \texttt{lc\_ladder.py} (Appendix \ref{app:code}).}
+\begin{tabular}{ll}
+\toprule
+Equation & \texttt{lc\_ladder.py} \\
+\midrule
+KVL \eqref{eq:kvl}, \eqref{eq:kvl1} & \texttt{dI = (V\_left - V) / p.L} \\
+KCL \eqref{eq:kcl}, \eqref{eq:kclN} & \texttt{dV = (I - I\_out) / p.C} \\
+Initial conditions & \texttt{y0 = np.zeros(2 * p.N)} \\
+Three-cell system \eqref{eq:three} & \texttt{rhs\_three\_cells} \\
+Hand stepping & \texttt{hand\_steps} \\
+Steady state & \texttt{LadderParams.steady\_state} \\
+\bottomrule
+\end{tabular}
+\end{table}
