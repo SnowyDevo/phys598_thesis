@@ -1,0 +1,83 @@
+\documentclass[12pt]{article}
+
+% ------------------------------------------------------------------
+% Layout: tight 1-inch margins, single spacing (LaTeX default),
+% 12-point font as required by the assignment instructions.
+% ------------------------------------------------------------------
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{times}                 % clean serif face, sets body at 12pt cleanly
+\usepackage[T1]{fontenc}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+
+% Compact run-in section headings, Phys. Rev.-style
+\titleformat{\paragraph}[runin]{\normalfont\bfseries}{}{0em}{}[.\ ]
+\titlespacing*{\paragraph}{0pt}{3pt}{3pt}
+
+\pagestyle{empty}
+
+\begin{document}
+
+% ------------------------------------------------------------------
+% Title block
+% ------------------------------------------------------------------
+\begin{center}
+    {\large\bfseries From Discrete Power Grids to Continuous Fields:\\
+    A Space--Time Approach to Electromagnetic Transients}
+
+    \vspace{4pt}
+    {\normalsize
+    Carl Aquino \quad (Student) \quad---\quad
+    Supervisor: Prof.~[Supervisor Name]\\[1pt]
+    \small Department of Physics and Astronomy, University of Calgary
+    }
+\end{center}
+
+\vspace{2pt}
+
+% ------------------------------------------------------------------
+% Body
+% ------------------------------------------------------------------
+
+\paragraph{Topic of investigation} This project asks whether a discrete network of coupled electrical elements can be redefined as a well-defined continuum limit, by continuous space-time fields $V(x,t)$ and $I(x,t)$ obeying a wave-type PDE ($\frac{\partial^2 V}{\partial t^2} = v^2 \frac{\partial^2 V}{\partial x^2}$), and under what conditions this continuum description reproduces the transient behaviour of the original discrete system. The study is started on a simple and controlled test case, that is a chain of coupled LC circuits, $\mathrm{LC\!-\!LC\!-\!\cdots\!-\!LC}$, rather than a full power network for the sake of simplicity.
+
+\paragraph{Background} Power systems are conventionally modelled as networks of discrete components -- generators, lines, transformers, and loads -- each governed by its own coupled equations. An alternative viewpoint, familiar from transmission-line and lattice theory, associates the discrete index $i$ of an element chain with a spatial coordinate $x_i = i\Delta x$ and takes $\Delta x \to 0$, so discrete variables $V_i(t)$ approach a continuous field $V(x,t)$. In the appropriate limit this yields a hyperbolic wave equation, $\partial^{2} V/\partial t^{2} = v^{2}\,\partial^{2} V/\partial x^{2}$, directly analogous to the classical telegrapher's equations for a distributed transmission line.
+
+\paragraph{Motivation} This project is a small-scale test of a broader question: whether power-system dynamics, ordinarily modelled with discrete-network tools, can instead be formulated as continuous space--time fields. A validated continuum picture would give a simpler analytical and computational language for transient propagation -- useful as falling system inertia from distributed and renewable generation makes the speed and locality of disturbance propagation an increasingly practical concern. The present project does not resolve this larger question, but instead establishes, in a simple system, the physical conditions under which a continuum description is valid.
+
+\paragraph{Brief literature survey} Continuum treatments of power-system dynamics have a substantial history. Thorp, Seyler, and Phadke \cite{thorp1998} derived a nonlinear PDE describing electromechanical wave propagation directly from the discrete swing equations of a large power system. Sirota and Annaswamy \cite{sirota2019} extended this, modelling swing dynamics as a travelling wave on a ring topology and designing PDE-based damping control. Torres-S\'anchez, Freitas de Abreu, and Kettemann \cite{torres2020} connected perturbation propagation to the spectral properties of the network's weighted graph Laplacian, linking topology directly to disturbance dynamics. The discrete-to-continuum circuit analogy used here -- a lumped LC ladder approaching the continuous telegrapher's equations -- is standard transmission-line theory \cite{ramo1994}.
+
+\paragraph{Outline of method} (1) Formulate the discrete governing equations for a finite LC chain. (2) Derive the corresponding continuum limit and its PDE representation. (3) Implement a numerical model in Python that solves both descriptions, first verifying basic expected behaviour. (4) Simulate transient propagation and reflection, visualized as space--time plots $V(x,t)$. (5) Compare the discrete and continuum solutions as the number of elements $N$ increases, and quantify the conditions -- in $N$, disturbance wavelength, and boundary conditions -- under which the continuum approximation remains accurate.
+
+\vspace{2pt}
+\begin{thebibliography}{9}
+\small
+
+\bibitem{thorp1998}
+J.~S.~Thorp, C.~E.~Seyler, and A.~G.~Phadke, ``Electromechanical wave
+propagation in large electric power systems,'' \textit{IEEE Trans.
+Circuits Syst. I} \textbf{45}, 614 (1998).
+
+\bibitem{sirota2019}
+L.~Sirota and A.~M.~Annaswamy, ``Modeling and control of wave propagation
+in a ring with applications to power grids,'' \textit{IEEE Trans. Autom.
+Control} \textbf{64}, 3676 (2019).
+
+\bibitem{torres2020}
+L.~A.~Torres-S\'anchez, G.~T.~Freitas de Abreu, and S.~Kettemann,
+``Analysis of the dynamics and topology dependencies of small
+perturbations in electric transmission grids,'' \textit{Phys. Rev. E}
+\textbf{101}, 012313 (2020).
+
+\bibitem{ramo1994}
+S.~Ramo, J.~R.~Whinnery, and T.~Van Duzer, \textit{Fields and Waves in
+Communication Electronics}, 3rd ed. (Wiley, New York, 1994).
+
+\end{thebibliography}
+
+\end{document}

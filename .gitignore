@@ -15,6 +15,7 @@ dist/
 
 # Data output
 data/
+extra/presentation_files/
 
 # Coverage
 .coverage
